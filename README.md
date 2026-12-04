@@ -4,7 +4,7 @@
 
 X–Minimal is a Chrome extension that restyles x.com (formerly Twitter) in place: one column, one gutter, words instead of icons, and hairlines instead of boxes.
 
-It runs only on X's own sites (x.com, pro.x.com and twitter.com), and it asks for one permission, `storage`, to remember your settings. It makes two kinds of request of its own, both to X: it fetches X's translation of a post when you press "translate", and it looks up matching people as you type in the palette (outside tune), using the same lookup X's own search box makes as you type. Dark and light work by setting X's own `night_mode` cookie in your browser. Apart from those requests to X, nothing leaves your browser. The [privacy policy](PRIVACY.md) has the details.
+It runs on X's own sites (x.com, pro.x.com and twitter.com), using `storage` for settings and `downloads` to save media. It asks X for translations and matching people as you type in the palette. When you choose to download a post's media, it sends the post ID to the third-party FxTwitter API and downloads the returned media from X's media servers. Dark and light work by setting X's own `night_mode` cookie in your browser. The [privacy policy](PRIVACY.md) has the details.
 
 Made by Cody Collier ([@codycollier](https://x.com/codycollier) on X) at [a90.com](https://a90.com). Not affiliated with X Corp.
 
@@ -19,7 +19,9 @@ X–Minimal is a personal project, built around how I use X. If it doesn't fit t
 
 ## Install
 
-X–Minimal isn't on the Chrome Web Store. Build it from source with [Bun](https://bun.sh) (1.4 or newer):
+X–Minimal isn't on the Chrome Web Store. Download the Chrome ZIP from [Releases](https://github.com/Kosette/x-minimal/releases), extract it, then open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and select the extracted folder containing `manifest.json`.
+
+Alternatively, build it from source with [Bun](https://bun.sh) (1.4 or newer):
 
 ```sh
 bun install
@@ -28,11 +30,16 @@ bun run build            # writes .output/chrome-mv3
 
 Open `chrome://extensions`, turn on Developer mode, click **Load unpacked**, and pick `.output/chrome-mv3`.
 
+### Publishing a release
+
+Set the version in `package.json`, merge the change, then create and push the matching tag (for example `v1.0.4`). The Release workflow checks the version, runs the checks, builds the ZIP, and creates a GitHub Release. To retry manually, run **Release** from the Actions tab with an existing matching tag; an existing release must be removed before retrying.
+
 ## What it does
 
 - Layout: one 640px column and a text rail (`home`, `explore`, `notifications`, `chat`, `bookmarks`, `profile`).
 - Type: your system's own sans throughout (San Francisco on a Mac, Segoe UI on Windows). X–Minimal bundles and downloads no fonts. Interface labels are lowercase; names and what people wrote keep their case.
 - Posts: 32px avatars on one gutter and text on another. The action row is a gray line of words and counts (`reply 4 · repost 2 · like 118`), with your own likes and reposts in the accent. Quoted posts are blockquotes with a rule on the left.
+- Downloads: choose `download` in a post's action row to retrieve its photos and videos via FxTwitter. Multiple photos are saved together in an uncompressed ZIP (up to 25 MB per photo); videos are downloaded separately. Private or unavailable posts may not be accessible to FxTwitter.
 - Post pages: the opened post is set larger, its date line carries the view count, and replies by the author are tagged. "@grok is this true" and emoji-only replies are folded behind one line you can open.
 - Home: opens on For you (or Following) with the tab bar hidden. In Following, a line marks where you stopped reading.
 - Profiles: name, bio and one lowercase line of facts. Banners are off by default.

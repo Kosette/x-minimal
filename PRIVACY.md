@@ -1,8 +1,8 @@
 # X–Minimal privacy policy
 
-Last updated November 26, 2026.
+Last updated December 4, 2026.
 
-X–Minimal is a Chrome extension that restyles x.com. It runs entirely in your browser, without an account, analytics or a server of its own. It doesn't collect, sell or share any data about you, and it sends nothing to its maker or to anyone else.
+X–Minimal is a Chrome extension that restyles x.com. It has no account, analytics or server of its own. Media downloads use the third-party FxTwitter service as described below.
 
 ## What stays in your browser
 
@@ -17,12 +17,13 @@ Removing the extension deletes its own storage. The copies on x.com stay until y
 
 ## Requests it makes
 
-X–Minimal runs only on x.com, pro.x.com and twitter.com. It makes two kinds of request of its own, both to X, and only when you ask:
+X–Minimal runs on x.com, pro.x.com and twitter.com. It makes these requests:
 
 - When you press "translate" on a post, it asks X's own translation service for that post, the same request X's "Translate post" button makes. (Auto-translate presses X's own "show translation" button, so X makes that request itself.)
 - As you type in the palette (anywhere but tune), it asks X's own people search for accounts that match what you've typed, a moment after you stop, the same request X's search box makes as you type. Their avatars load from X's image server.
+- When you press `download`, it sends the post ID to `api.fxtwitter.com` to find its media. FxTwitter receives your IP address and the requested post ID; the request does not include your X cookies or credentials. The images and videos are downloaded from X's media servers. Multiple images are assembled locally into an uncompressed ZIP. FxTwitter may not be able to access private or unavailable posts.
 
-These requests go from your browser to X, signed in as you, exactly as X's own page would make them. X–Minimal reads X's `ct0` cookie only to attach it to these requests, as X's page does. Nothing passes through any other server.
+The translation and people-search requests go from your browser to X, signed in as you, as X's own page would make them. X–Minimal reads X's `ct0` cookie only to attach it to these requests.
 
 ## Reporting a problem
 
@@ -30,7 +31,7 @@ These requests go from your browser to X, signed in as you, exactly as X's own p
 
 ## Permissions
 
-X–Minimal asks for one permission, `storage`, to keep your settings. Its content scripts run on x.com, pro.x.com and twitter.com so it can restyle those pages.
+X–Minimal asks for `storage` to keep your settings, `downloads` to save media, and access to `api.fxtwitter.com` and `pbs.twimg.com` to look up posts and assemble image archives. Its content scripts run on x.com, pro.x.com and twitter.com so it can restyle those pages.
 
 ## Changes and contact
 

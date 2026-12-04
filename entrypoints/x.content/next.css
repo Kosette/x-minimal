@@ -263,6 +263,25 @@ article button[aria-label='More'][data-slot='xds-menu-trigger'][aria-expanded='t
 [role='group']:has(> [data-engagement-action]) > .flex.shrink-0 {
   gap: 22px;
 }
+article [role='group'][data-rx-download-row] {
+  gap: clamp(6px, 1.5vw, 22px);
+  flex-wrap: wrap;
+}
+article [role='group'] > [data-rx-download] {
+  all: unset;
+  flex: none;
+  align-self: center;
+  cursor: pointer;
+  font: 400 var(--rx-meta) / 18px var(--rx-sys);
+  color: var(--rx-ink-3);
+}
+article [role='group'] > [data-rx-download]:hover,
+article [role='group'] > [data-rx-download]:focus-visible {
+  color: var(--rx-ink);
+}
+article [role='group'] > [data-rx-download]:disabled {
+  cursor: wait;
+}
 [data-engagement-action='reply'] { --rx-label: 'reply'; }
 [data-engagement-action='retweet'] { --rx-label: 'repost'; }
 [data-engagement-action='retweet'] [aria-pressed='true'] { --rx-label: 'reposted'; }

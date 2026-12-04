@@ -1480,6 +1480,31 @@ html:not(#rx) [role='group'] > [data-rx-tr] + [data-rx-right] {
   margin-inline-start: 0 !important;
 }
 
+html:not(#rx) main article [role='group'][data-rx-download-row] {
+  gap: clamp(6px, 1.5vw, 24px) !important;
+  flex-wrap: wrap;
+}
+html:not(#rx) article [role='group'] > [data-rx-download] {
+  all: unset;
+  flex: none;
+  order: 11;
+  align-self: center;
+  cursor: pointer;
+  font: 400 var(--rx-meta) / 20px var(--rx-sys);
+  color: var(--rx-ink-3);
+}
+html:not(#rx) article[data-rx-focal] [role='group'] > [data-rx-download] {
+  align-self: flex-end;
+  line-height: 18px;
+}
+html:not(#rx) article [role='group'] > [data-rx-download]:hover,
+html:not(#rx) article [role='group'] > [data-rx-download]:focus-visible {
+  color: var(--rx-ink);
+}
+html:not(#rx) article [role='group'] > [data-rx-download]:disabled {
+  cursor: wait;
+}
+
 
 /* ── The action row ────────────────────────────────────────────────────────
  * Every post ends on the same line, the opened post's row in small:
@@ -1495,6 +1520,9 @@ html:not(#rx) main article:not([data-rx-focal]) [role='group'][data-rx-ledger] {
   min-height: 20px;
   margin: 0 0 5px !important;
   gap: 24px !important;
+}
+html:not(#rx) main article:not([data-rx-focal]) [role='group'][data-rx-ledger][data-rx-download-row] {
+  gap: clamp(6px, 1.5vw, 24px) !important;
 }
 html:not(#rx) main article:not([data-rx-focal]) [role='group'][data-rx-ledger] > div {
   flex: none !important;
