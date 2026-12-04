@@ -8,6 +8,7 @@ import { mountUi, type Person, type Ui } from './ui';
 import { capture, issueUrl } from './capture';
 import { measure, timed } from './perf';
 import { checkStyles } from './check';
+import { downloadMedia } from './download';
 
 // x–minimal runs at document_start so the first frame is already restyled: the
 // stylesheet and html[data-rx-*] go in before X paints, from a localStorage
@@ -236,6 +237,7 @@ export default defineContentScript({
       if (!sheets.isConnected) html.append(sheets);
       toggleAttr('data-rx', s.enabled && !bare);
       setEnabled(s.enabled);
+      if (!s.enabled) removeDownloadButtons();
       document.querySelector('[data-testid="xchatEmbedRoute"]')?.shadowRoot?.querySelector('style#x-minimal-chat')?.toggleAttribute('media', false);
       if (!s.enabled) document.querySelector('[data-testid="xchatEmbedRoute"]')?.shadowRoot?.querySelector('style#x-minimal-chat')?.setAttribute('media', 'not all');
       const callsStyle = document.querySelector('[data-testid="xcallsRemoteHost"]')?.shadowRoot?.querySelector('style#x-minimal-calls');
@@ -543,6 +545,7 @@ export default defineContentScript({
       const nowBare = signedOut() || /^\/i\/(broadcasts|spaces)\/(?!start\b)/.test(location.pathname);
       if (nowBare !== bare) {
         bare = nowBare;
+        if (bare) removeDownloadButtons();
         toggleAttr('data-rx', s.enabled && !bare);
         syncSheets();
       }
@@ -907,6 +910,7 @@ export default defineContentScript({
       if (app === 'classic') timed('scan.classicMarks', () => classicMarks());
       if (app === 'classic') timed('scan.tombstones', () => tombstones());
       timed('scan.ledger', () => ledger());
+      downloadButtons();
       timed('scan.code', () => codeText());
       moreMarks();
       if (route === 'status') {
@@ -1036,6 +1040,7 @@ export default defineContentScript({
           if (!late) continue;
         }
         art.dataset.rxPid = pid;
+        for (const button of art.querySelectorAll('[data-rx-download]')) button.remove();
         for (const a of ['data-rx-op', 'data-rx-pinned', 'data-rx-focal', 'data-rx-meta-done', 'data-rx-translated', 'data-rx-hastr']) art.removeAttribute(a);
         art.closest('[data-rx-focalcell]')?.removeAttribute('data-rx-focalcell');
         for (const box of art.querySelectorAll('[data-rx-trbox], [data-rx-codecopy]')) box.remove();
@@ -2086,6 +2091,56 @@ export default defineContentScript({
         undefined;
       return href?.match(/\/status\/(\d+)/)?.[1];
     }
+
+    function removeDownloadButtons() {
+      for (const button of document.querySelectorAll('[data-rx-download]')) button.remove();
+      for (const row of document.querySelectorAll('[data-rx-download-row]')) row.removeAttribute('data-rx-download-row');
+    }
+
+    function downloadButtons(posts: Iterable<HTMLElement> = document.querySelectorAll<HTMLElement>('main article')) {
+      if (!s.enabled || bare) return;
+      for (const art of posts) {
+        if (!art.closest('main') || art.parentElement?.closest('article')) continue;
+        const id = art.dataset.rxPid?.match(/\/status\/(\d+)/)?.[1] ?? postId(art);
+        if (!id) continue;
+        const group = [...art.querySelectorAll<HTMLElement>('[role="group"]')].find((g) =>
+          g.closest('article') === art && !!g.querySelector('[data-testid="reply"], [data-engagement-action="reply"]'),
+        );
+        if (!group || group.querySelector(':scope > [data-rx-download]')) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('data-rx-download', '');
+        button.textContent = 'download';
+        button.title = 'Download media via FxTwitter';
+        group.setAttribute('data-rx-download-row', '');
+        group.append(button);
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest?.<HTMLButtonElement>('[data-rx-download]');
+      if (!button || !event.isTrusted || !s.enabled || bare) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const art = button.closest<HTMLElement>('article');
+      const id = art?.querySelector('a[href*="/status/"] time')?.closest('a')?.getAttribute('href')?.match(/\/status\/(\d+)/)?.[1]
+        ?? (art ? postId(art) : undefined);
+      if (!id || button.disabled) return;
+      button.disabled = true;
+      button.textContent = 'loading';
+      void downloadMedia(id).then(
+        (message) => ui?.toast(message),
+        (error: unknown) => {
+          const message = `Download failed: ${error instanceof Error ? error.message : String(error)}`;
+          if (ui) ui.toast(message);
+          else window.alert(message);
+        },
+      ).finally(() => {
+        button.disabled = false;
+        button.textContent = 'download';
+      });
+    }, true);
+
     function isRepost(el: HTMLElement) {
       const ctx = el.querySelector('[data-testid="socialContext"], article > .text-subtext2');
       return /repost/i.test(ctx?.textContent ?? '');
@@ -3280,12 +3335,14 @@ export default defineContentScript({
         // later (X's raw action row used to flash, then switch).
         fillNames(posts);
         timed('obs.ledger', () => ledger(posts));
+        downloadButtons(posts);
         timed('obs.code', () => codeText(posts));
         moreMarks(posts);
       }
       // Everything that changes how a new row looks or how tall it is happens
       // here, before the browser paints it: modules hidden, keep/share placed.
       if (s.enabled && app) {
+        if (rows.size) downloadButtons(rows);
         timed('obs.modules', () => modules());
         if (app === 'classic') timed('obs.classicMarks', () => classicMarks([...posts, ...rows]));
         // The profile header's marks go on before the frame is drawn: on a

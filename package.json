@@ -15,10 +15,13 @@
     "dev": "wxt",
     "build": "wxt build",
     "zip": "wxt zip",
-    "check": "tsc --noEmit && bun tests/siblint.ts",
+    "check": "tsc --noEmit && bun tests/siblint.ts && bun test tests/media.test.ts",
     "postinstall": "wxt prepare",
     "audit": "X_MINIMAL_E2E=1 wxt build && bun tests/audit.ts",
     "gallery": "bun scripts/gallery.ts"
+  },
+  "dependencies": {
+    "fflate": "0.8.2"
   },
   "devDependencies": {
     "@types/node": "22",

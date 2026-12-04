@@ -2,7 +2,7 @@ import { defineConfig } from 'wxt';
 import { devToken } from './scripts/dev-token';
 
 // x–minimal: X in one column, with words for icons. Content scripts on X's own sites, one
-// permission (storage), and no requests to anyone but X. X_MINIMAL_E2E builds a test copy that also
+// permissions for settings and downloads. X_MINIMAL_E2E builds a test copy that also
 // opens the rail's shadow root so tests can reach inside it.
 const e2e = !!process.env.X_MINIMAL_E2E;
 // X_MINIMAL_DEV adds the maintainer's tools: ⌘K entries that post a page outline or
@@ -28,8 +28,8 @@ export default defineConfig({
     short_name: 'x–minimal',
     description: 'restyles x (twitter) as one quiet column in dark or light, with words in place of icons. it collects no data.',
     homepage_url: 'https://github.com/os6/x-minimal',
-    permissions: ['storage'],
-    ...(dev ? { host_permissions: [`${receiver}/*`] } : {}),
+    permissions: ['storage', 'downloads'],
+    host_permissions: ['https://api.fxtwitter.com/*', 'https://pbs.twimg.com/*', ...(dev ? [`${receiver}/*`] : [])],
     action: { default_title: 'turn x–minimal on or off (⌥⇧r)' },
     commands: {
       toggle: {
